@@ -285,3 +285,9 @@ this is what git checkout -b dev does:
 	
 git switch only handles branches — nothing else.
 
+
+
+
+
+#-------------------------Docker Command------------------------
+docker compose up -d --no-deps backend: recreate only the backend container without having to stop it:
