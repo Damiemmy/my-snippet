@@ -1,0 +1,49 @@
+1.)before you run :
+scp -i "C:\path\to\your-key.pem" -r ubuntu@YOUR_EC2_PUBLIC_IP:/home/ubuntu/aws_futmxstore .
+
+i.)do this for inspection, run:
+- ls lah
+- du -sh
+- docker ps
+
+ii.) run:
+ - sudo tar --numeric-owner -czpf /tmp/aws_futmxstore-files.tar.gz \
+-C /home/ubuntu aws_futmxstore
+
+#This archives:
+- Backend and frontend source code.
+- Docker Compose configuration.
+- Nginx configuration.
+- Git history.
+- Certbot configuration and certificates.
+- Hidden files and other project files.
+
+
+iii.)Then make the archive accessible to your Ubuntu user:
+- sudo chown ubuntu:ubuntu /tmp/aws_futmxstore-files.tar.gz
+
+2.)Step 2: Back up your PostgreSQL database
+First, confirm the database name and username without displaying passwords:
+
+- docker exec db sh -c 'echo "Database: $POSTGRES_DB"; echo "User: $POSTGRES_USER"'
+
+Then create a database backup:
+
+- docker exec db sh -c \
+'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
+> /tmp/futmxstore-database.dump
+
+
+To preserve static and media file also run this in aws server:
+- sudo tar -czpf /tmp/futmxstore-media.tar.gz \
+-C /var/lib/docker/volumes/aws_futmxstore_media_volume/_data .
+- sudo tar -czpf /tmp/futmxstore-static.tar.gz \
+-C /var/lib/docker/volumes/aws_futmxstore_static_volume/_data .
+
+then Make both archives downloadable:
+- sudo chown ubuntu:ubuntu /tmp/futmxstore-media.tar.gz
+- sudo chown ubuntu:ubuntu /tmp/futmxstore-static.tar.gz
+
+
+
+tips for extracting a tar folder: tar -xzf aws_futmxstore-files.tar.gz
