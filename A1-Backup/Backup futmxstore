@@ -34,15 +34,203 @@ Then create a database backup:
 > /tmp/futmxstore-database.dump
 
 
-To preserve static and media file also run this in aws server:
-- sudo tar -czpf /tmp/futmxstore-media.tar.gz \
+Check that the backup exists:
+ls -lh /tmp/aws_futmxstore-files.tar.gz
+ls -lh /tmp/futmxstore-database.dump
+
+3.)Step 3: Check Docker storage
+This is important because your uploaded academic materials might be stored in a Docker volume rather than directly inside your project folder.
+
+Run:
+docker inspect db --format '{{range .Mounts}}{{println .Type .Name .Source "->" .Destination}}{{end}}'
+
+And:
+docker inspect backend --format '{{range .Mounts}}{{println .Type .Name .Source "->" .Destination}}{{end}}'
+
+These commands show where your PostgreSQL data and backend files are physically stored
+
+
+4.)Step 4: Download the backups to Windows
+Once the two backup files have been created, return to your Windows CMD terminal.
+
+You are already in the correct directory:
+C:\Users\blog\Desktop\myprojects\aws\deployedprojectpem
+
+
+Run:
+
+Download project files:
+scp -i futmxstorekeypair.pem ubuntu@16.170.87.14:/tmp/aws_futmxstore-files.tar.gz .
+
+
+Download database:
+scp -i futmxstorekeypair.pem ubuntu@16.170.87.14:/tmp/futmxstore-database.dump .
+
+
+Your local folder should then contain:
+deployedprojectpem/
+│
+├── futmxstorekeypair.pem
+├── aws_futmxstore-files.tar.gz
+└── futmxstore-database.dump
+
+Important security precaution
+Your private key, environment files, database dump and SSL certificates are sensitive. Keep this backup private. Never upload these files to a public GitHub repository.
+
+
+There is something important we discovered from your Docker inspection.
+
+Your application stores persistent files in three separate Docker volumes:
+
+Docker volume	                 Contents
+aws_futmxstore_postgres_data	PostgreSQL database files
+aws_futmxstore_media_volume	    Uploaded PDFs and other media
+aws_futmxstore_static_volume	Django static files
+
+Your database export covers the first volume's logical database contents. We still need to preserve the other two volumes.
+
+Step 5: Back up uploaded materials and static files
+Reconnect to your EC2 instance:
+ssh -i futmxstorekeypair.pem ubuntu@16.170.87.14
+
+
+Then create backups of your two remaining volumes.
+
+A. Uploaded materials
+sudo tar -czpf /tmp/futmxstore-media.tar.gz \
 -C /var/lib/docker/volumes/aws_futmxstore_media_volume/_data .
-- sudo tar -czpf /tmp/futmxstore-static.tar.gz \
+
+
+B. Static files
+sudo tar -czpf /tmp/futmxstore-static.tar.gz \
 -C /var/lib/docker/volumes/aws_futmxstore_static_volume/_data .
 
-then Make both archives downloadable:
-- sudo chown ubuntu:ubuntu /tmp/futmxstore-media.tar.gz
-- sudo chown ubuntu:ubuntu /tmp/futmxstore-static.tar.gz
+
+Make both archives downloadable:
+sudo chown ubuntu:ubuntu /tmp/futmxstore-media.tar.gz
+sudo chown ubuntu:ubuntu /tmp/futmxstore-static.tar.gz
+
+
+Check their sizes:
+ls -lh /tmp/futmxstore-*.tar.gz
+
+
+Step 6: Verify your PostgreSQL backup
+Before downloading anything else, let's verify that PostgreSQL can read the database backup.
+
+On EC2, run:
+docker exec -i db pg_restore -l < /tmp/futmxstore-database.dump | head -20
+
+
+You should see a list of database objects such as tables, sequences, indexes and other entries.
+
+This is a useful integrity check before relying on the backup.
+Step 7: Download the remaining files
+Exit the EC2 server:
+exit
+
+
+Back in Windows CMD, execute:
+scp -i futmxstorekeypair.pem ubuntu@16.170.87.14:/tmp/futmxstore-media.tar.gz .
+
+
+scp -i futmxstorekeypair.pem ubuntu@16.170.87.14:/tmp/futmxstore-static.tar.gz .
+
+
+Your final backup folder should look like this:
+deployedprojectpem/
+    futmxstorekeypair.pem
+    aws_futmxstore-files.tar.gz
+    futmxstore-database.dump
+    futmxstore-media.tar.gz
+    futmxstore-static.tar.gz
+
+
+Finally:
+
+You do not need a new EC2 instance right now. Let's finish creating a complete, portable backup.
+
+You have already downloaded:
+- aws_futmxstore-files.tar.gz
+- futmxstore-database.dump
+We still need the media and static archives.
+1. Finish backing up the remaining files
+Reconnect to your existing EC2:
+ssh -i futmxstorekeypair.pem ubuntu@16.170.87.14
+
+
+Run these commands:
+sudo tar -czpf /tmp/futmxstore-media.tar.gz \
+-C /var/lib/docker/volumes/aws_futmxstore_media_volume/_data .
+
+
+sudo tar -czpf /tmp/futmxstore-static.tar.gz \
+-C /var/lib/docker/volumes/aws_futmxstore_static_volume/_data .
+
+
+Then:
+sudo chown ubuntu:ubuntu /tmp/futmxstore-media.tar.gz /tmp/futmxstore-static.tar.gz
+
+
+Verify:
+ls -lh /tmp/futmxstore-media.tar.gz /tmp/futmxstore-static.tar.gz
+
+
+2. Download both files to your computer
+Exit EC2:
+exit
+
+
+In Windows CMD:
+scp -i futmxstorekeypair.pem ubuntu@16.170.87.14:/tmp/futmxstore-media.tar.gz .
+
+
+scp -i futmxstorekeypair.pem ubuntu@16.170.87.14:/tmp/futmxstore-static.tar.gz .
+
+
+3. Your final backup
+deployedprojectpem
+
+aws_futmxstore-files.tar.gz
+
+Application source and configuration
+
+
+futmxstore-database.dump
+
+PostgreSQL database
+
+
+futmxstore-media.tar.gz
+
+Uploaded academic materials
+
+
+futmxstore-static.tar.gz
+
+Static files
+
+
+futmxstorekeypair.pem
+
+Existing EC2 access key — keep private
+
+
+
+4. How you will restore it in another AWS account
+Whenever you're ready:
+1. Create a new Ubuntu 24.04 EC2 instance.
+2. Install Docker and Docker Compose.
+3. Transfer your four backup files.
+4. Extract the application archive.
+5. Create the required Docker volumes.
+6. Restore PostgreSQL using pg_restore.
+7. Restore media and static files into their respective volumes.
+8. Configure environment variables and start Docker Compose.
+9. Configure your domain, Nginx and HTTPS.
+One additional thing: your .env configuration must be preserved securely if it isn't already included in the archive. Also, SSL certificates may need to be reissued for the new server.
+
+My recommendation: Keep two copies of these backups: one on your computer and another on an external drive or private cloud storage. Verify the database dump with pg_restore -l before relying on it. Rotate the database password that appeared in your shared terminal output.
 
 
 
