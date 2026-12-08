@@ -1,0 +1,65 @@
+# Dev Log: Python Version Incompatibility & Environment Setup
+
+**Project:** Birthday Messaging Command Center  
+**Date:** December 7, 2026  
+**Status:** Resolved ✅
+
+### 1. Problem
+Project installation failed because `pyproject.toml` required Python `>=3.11`, but the existing virtual environment used Python 3.10.12.
+
+Further investigation revealed that Ubuntu 22.04 initially provided Python 3.11.0rc1 (Release Candidate), rather than a stable release.
+
+### 2. Root Cause
+- System Python: 3.10.12
+- Existing virtual environment: Python 3.10.12
+- Required version: Python >=3.11
+- Initial Python 3.11 installation: Pre-release (3.11.0rc1).
+
+### 3. Solution
+
+**Step 1: Add Deadsnakes PPA**
+```bash
+sudo apt install software-properties-common
+sudo add-apt-repository ppa:deadsnakes/ppa
+sudo apt update
+```
+
+**Step 2: Install stable Python 3.11**
+```bash
+sudo apt install python3.11 python3.11-venv python3.11-dev
+```
+
+**Step 3: Recreate virtual environment**
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python --version
+```
+
+**Step 4: Upgrade pip and install dependencies**
+```bash
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+```
+
+**Step 5: Verify installation**
+```bash
+pip list
+pytest
+```
+
+### 4. Final Result
+- Python upgraded to **3.11.18**.
+- Fresh virtual environment created successfully.
+- Project and development dependencies installed.
+- Editable installation successful.
+- Tests executed successfully.
+
+### 5. Key Lessons
+1. A virtual environment inherits the Python interpreter used to create it.
+2. Deactivating a virtual environment does not change the system Python version.
+3. Installing a newer Python version does not automatically upgrade an existing virtual environment.
+4. `pyproject.toml` defines project requirements and dependencies.
+5. `pip install -e ".[dev]"` installs the project in editable mode alongside development dependencies.
+
+**Takeaway:** Always verify your Python interpreter version before creating a virtual environment or installing project dependencies.

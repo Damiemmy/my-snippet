@@ -1,0 +1,24 @@
+touch .gitignoretationt.tomlon_.py
+(venv) damisa@DESKTOP-8VD1F8F:/mnt/c/Users/blog/Desktop/myprojects/FastApi/LessonOne/birthday-command-center/backend$ tree -a -I '.git'
+.
+├── .gitignore
+├── README.md
+├── backend
+│   ├── pyproject.toml
+│   ├── src
+│   │   └── bmcc
+│   │       ├── __init__.py
+│   │       └── main.py
+│   └── tests
+├── docs
+│   ├── architecture
+│   └── decisions
+├── src
+├── srcbmcc
+└── tests
+
+10 directories, 5 files
+(venv) damisa@DESKTOP-8VD1F8F:/mnt/c/Users/blog/Desktop/myprojects/FastApi/LessonOne/birthday-command-center/backend$ 
+
+
+
