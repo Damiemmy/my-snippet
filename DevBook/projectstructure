@@ -1,0 +1,28 @@
+How I propose we organize the project
+
+birthday-command-center/
+│
+├── backend/
+│   ├── src/
+│   │   └── bmcc/
+│   ├── migrations/
+│   ├── tests/
+│   ├── Dockerfile
+│   ├── .dockerignore
+│   ├── .env
+│   └── pyproject.toml
+│
+├── frontend/
+│   └── (React + TypeScript, when introduced)
+│
+├── infrastructure/
+│   ├── postgres/
+│   │   └── init/
+│   ├── prometheus/
+│   ├── grafana/
+│   ├── loki/
+│   ├── tempo/
+│   └── otel/
+│
+├── docker-compose.yml
+└── README.md

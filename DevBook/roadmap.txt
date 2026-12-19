@@ -1,0 +1,79 @@
+Our implementation order:
+1. Centralized permission engine.
+2. Protect Services and Incidents endpoints.
+3. Add object-level authorization and audit logging.
+4. Write automated authorization tests.
+5. Add OpenTelemetry instrumentation.
+6. Integrate Prometheus, Grafana, Loki and Tempo.
+7. Build the React + TypeScript dashboard.
+8. Containerize the complete development stack with Docker Compose.
+Let's finish the authorization foundation first. Then we'll have a proper backend for the monitoring dashboard rather than a pretty interface sitting on top of insecure endpoints.
+
+and also follow this implimentation order
+
+1. Dockerize the existing FastAPI backend
+   
+   Build a proper Dockerfile, configure environment variables and verify the API runs inside its container.
+2. Move PostgreSQL and Keycloak into Compose
+   
+   Preserve your existing database volume and Keycloak realm configuration. We must not accidentally lose your existing data or roles.
+3. Verify authentication and migrations
+   
+   Confirm that Keycloak tokens still work, Alembic can migrate, and Services endpoints still function.
+4. Continue Services and Incidents authorization
+   
+   Implement the permission system and incident lifecycle.
+5. Integrate observability
+   
+   OpenTelemetry → Prometheus / Loki / Tempo → Grafana.
+6. Build the React + TypeScript dashboard
+   
+   Connect the frontend to secured BMCC APIs.
+One architectural rule I want us to maintain: Grafana must not become a backdoor into our application. Its data-source credentials remain server-side, and React should communicate with BMCC APIs rather than receiving privileged monitoring credentials.
+
+
+
+finall implimentation:
+
+Our agreed implementation roadmap
+1. Centralized permission engine
+   
+   Map Keycloak roles to BMCC permissions centrally.
+2. Protect Services and Incidents APIs
+   
+   Enforce permissions at every protected endpoint.
+3. Object-level authorization and audit logging
+   
+   Enforce access by service, assignment and resource scope; record sensitive actions.
+4. Automated authorization tests
+   
+   Test allowed and denied operations, including different roles.
+5. Dockerize the existing backend and infrastructure
+   
+   Create the backend Dockerfile, then bring PostgreSQL and Keycloak into Compose while preserving existing data. Verify authentication, migrations and API behaviour.
+6. OpenTelemetry instrumentation
+   
+   Instrument FastAPI, database operations and application traces.
+7. Monitoring stack
+   
+   Integrate Prometheus, Grafana, Loki and Tempo, with the OpenTelemetry Collector.
+8. React + TypeScript dashboard
+   
+   Build the operational dashboard on top of our secured APIs.
+
+
+or
+
+Our implementation order is now fixed
+We'll follow this sequence:
+
+Stage	Deliverable
+1	Centralized permission engine
+2	Protected Services and Incidents APIs
+3	Object-level authorization and audit logging
+4	Automated authorization tests
+5	Dockerfile and Docker Compose migration
+6	OpenTelemetry instrumentation
+7	Prometheus, Grafana, Loki and Tempo
+8	React + TypeScript dashboard
+This keeps the authorization foundation ahead of the dashboard while still giving us a proper containerized environment before observability integration.

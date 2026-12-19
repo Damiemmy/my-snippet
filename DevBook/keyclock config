@@ -1,0 +1,53 @@
+1.)run
+docker pull quay.io/keycloak/keycloak:latest
+
+2.)run
+docker run -d \
+  --name keycloak \
+  -p 8080:8080 \
+  -e KEYCLOAK_ADMIN=admin \
+  -e KEYCLOAK_ADMIN_PASSWORD=admin \
+  quay.io/keycloak/keycloak:latest \
+  start-dev
+
+  
+key cloakAuthentication : http://localhost:8080/realms/{realm_name}/protocol/openid-connect/token
+
+grant_type: password
+client_id: confidential-client
+client_secret: yMx9XJ3Anmooq6lahexTjbXUXniClCAGLOfCTV0QP7nVrYpOtTWyL6eFRPMhm0DTHD2n2Hhyq1UtP65QfHZfdW
+scope: openid
+username: admin
+password:admin
+
+
+3.)Reading access token
+
+Run:"
+
+read -rsp "Paste your access token: " TOKEN
+echo
+
+TOKEN="$TOKEN" python - <<'PY'
+import os
+import json
+import base64
+
+token = os.environ["TOKEN"]
+payload = token.split(".")[1]
+payload += "=" * (-len(payload) % 4)
+
+claims = json.loads(base64.urlsafe_b64decode(payload))
+
+print(json.dumps({
+    "iss": claims.get("iss"),
+    "aud": claims.get("aud"),
+    "sub": claims.get("sub"),
+    "realm_access": claims.get("realm_access"),
+    "exp": claims.get("exp"),
+}, indent=2))
+PY
+
+unset TOKEN
+"
+

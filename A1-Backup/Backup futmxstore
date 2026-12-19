@@ -60,11 +60,11 @@ C:\Users\blog\Desktop\myprojects\aws\deployedprojectpem
 Run:
 
 Download project files:
-scp -i futmxstorekeypair.pem ubuntu@16.170.87.14:/tmp/aws_futmxstore-files.tar.gz .
+scp -i futmxstorekeypair.pem ubuntu@ip:/tmp/aws_futmxstore-files.tar.gz .
 
 
 Download database:
-scp -i futmxstorekeypair.pem ubuntu@16.170.87.14:/tmp/futmxstore-database.dump .
+scp -i futmxstorekeypair.pem ubuntu@ip:/tmp/futmxstore-database.dump .
 
 
 Your local folder should then contain:
@@ -91,7 +91,7 @@ Your database export covers the first volume's logical database contents. We sti
 
 Step 5: Back up uploaded materials and static files
 Reconnect to your EC2 instance:
-ssh -i futmxstorekeypair.pem ubuntu@16.170.87.14
+ssh -i futmxstorekeypair.pem ubuntu@ip
 
 
 Then create backups of your two remaining volumes.
@@ -131,10 +131,10 @@ exit
 
 
 Back in Windows CMD, execute:
-scp -i futmxstorekeypair.pem ubuntu@16.170.87.14:/tmp/futmxstore-media.tar.gz .
+scp -i futmxstorekeypair.pem ubuntu@ip:/tmp/futmxstore-media.tar.gz .
 
 
-scp -i futmxstorekeypair.pem ubuntu@16.170.87.14:/tmp/futmxstore-static.tar.gz .
+scp -i futmxstorekeypair.pem ubuntu@ip:/tmp/futmxstore-static.tar.gz .
 
 
 Your final backup folder should look like this:
@@ -156,7 +156,7 @@ You have already downloaded:
 We still need the media and static archives.
 1. Finish backing up the remaining files
 Reconnect to your existing EC2:
-ssh -i futmxstorekeypair.pem ubuntu@16.170.87.14
+ssh -i futmxstorekeypair.pem ubuntu@ip
 
 
 Run these commands:
@@ -182,10 +182,10 @@ exit
 
 
 In Windows CMD:
-scp -i futmxstorekeypair.pem ubuntu@16.170.87.14:/tmp/futmxstore-media.tar.gz .
+scp -i futmxstorekeypair.pem ubuntu@ip:/tmp/futmxstore-media.tar.gz .
 
 
-scp -i futmxstorekeypair.pem ubuntu@16.170.87.14:/tmp/futmxstore-static.tar.gz .
+scp -i futmxstorekeypair.pem ubuntu@ip:/tmp/futmxstore-static.tar.gz .
 
 
 3. Your final backup

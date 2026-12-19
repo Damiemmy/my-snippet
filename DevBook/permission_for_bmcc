@@ -1,0 +1,19 @@
+Phase 1 — Centralize permissions
+Rather than writing require_roles("admin") independently in every router, we'll create a central permission policy.
+
+Proposed permission identifiers:
+
+SERVICES_READ = "services:read"
+SERVICES_CREATE = "services:create"
+SERVICES_UPDATE = "services:update"
+SERVICES_DELETE = "services:delete"
+
+INCIDENTS_READ = "incidents:read"
+INCIDENTS_CREATE = "incidents:create"
+INCIDENTS_UPDATE = "incidents:update"
+INCIDENTS_ASSIGN = "incidents:assign"
+INCIDENTS_RESOLVE = "incidents:resolve"
+INCIDENTS_DELETE = "incidents:delete"
+
+
+Our initial role-to-permission mapping:

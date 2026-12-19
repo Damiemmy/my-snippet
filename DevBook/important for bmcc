@@ -1,0 +1,2 @@
+1.)for async postgres database use:
+alembic init -t async migrations
