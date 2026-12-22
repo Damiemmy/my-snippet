@@ -1,0 +1,12 @@
+#create a postgres container
+docker run -d \
+  --name bmcc-postgres \
+  --restart unless-stopped \
+  -e POSTGRES_USER=bmcc_user \
+  -e POSTGRES_PASSWORD=bmcc_dev_password \
+  -e POSTGRES_DB=bmcc_db \
+  -p 5433:5432 \
+  -v bmcc_postgres_data:/var/lib/postgresql/data \
+  postgres:16
+
+  
