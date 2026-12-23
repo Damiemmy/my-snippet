@@ -90,3 +90,12 @@ This keeps the authorization foundation ahead of the dashboard while still givin
 
 
 One small hardening improvement for later: reject calls to require_permissions() with no permissions specified. Otherwise, an authenticated user would pass that dependency without needing any particular permission. We should also add unit tests for unknown roles and users with multiple roles. for security/permission.py and services/router.py file
+
+What comes next
+1. Incident domain model — connect incidents to services using a foreign key.
+2. Incident lifecycle — open, acknowledged, in progress, resolved, and closed.
+3. Incident authorization — distinguish reading, creating, assigning, updating, and resolving incidents.
+4. Object-level authorization — control access by service, environment, and assignment, not just global roles.
+5. Audit trail — record important actions and who performed them.
+6. Docker Compose and observability — integrate the API, PostgreSQL, Keycloak, OpenTelemetry Collector, Prometheus, Loki, Tempo, and Grafana.
+7. React + TypeScript dashboard — consume secured BMCC APIs and display operational data.
