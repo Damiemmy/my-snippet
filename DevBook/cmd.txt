@@ -47,4 +47,12 @@ docker run -d \
   postgres:16
 
 
-pip install "python-jose[cryptography]"
+-pip install "python-jose[cryptography]"
+
+-uv add --dev pytest-asyncio aiosqlite
+-pytest tests/unit/ -v
+
+
+-Add this under [tool.pytest.ini_options] in pyproject.toml:
+    asyncio_mode = "strict"
+    asyncio_default_fixture_loop_scope = "function"
