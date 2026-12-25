@@ -1,0 +1,58 @@
+touch .gitignoretationt.tomlon_.py
+(venv) damisa@DESKTOP-8VD1F8F:/mnt/c/Users/blog/Desktop/myprojects/FastApi/LessonOne/birthday-command-center/backend$ tree -a -I '.git'
+.
+├── .gitignore
+├── README.md
+├── backend
+│   ├── pyproject.toml
+│   ├── src
+│   │   └── bmcc
+│   │       ├── __init__.py
+│   │       └── main.py
+│   └── tests
+├── docs
+│   ├── architecture
+│   └── decisions
+├── src
+├── srcbmcc
+└── tests
+
+10 directories, 5 files
+(venv) damisa@DESKTOP-8VD1F8F:/mnt/c/Users/blog/Desktop/myprojects/FastApi/LessonOne/birthday-command-center/backend$ 
+
+
+
+CMD:
+pip install "fastapi[standard]" httpx "python-jose[cryptography]"
+
+
+
+# Generate a migration
+alembic revision --autogenerate -m "create services table"
+
+# Apply the migration
+alembic upgrade head
+
+
+
+#create a postgres container
+docker run -d \
+  --name bmcc-postgres \
+  --restart unless-stopped \
+  -e POSTGRES_USER=bmcc_user \
+  -e POSTGRES_PASSWORD=bmcc_dev_password \
+  -e POSTGRES_DB=bmcc_db \
+  -p 5433:5432 \
+  -v bmcc_postgres_data:/var/lib/postgresql/data \
+  postgres:16
+
+
+-pip install "python-jose[cryptography]"
+
+-uv add --dev pytest-asyncio aiosqlite
+-pytest tests/unit/ -v
+
+
+-Add this under [tool.pytest.ini_options] in pyproject.toml:
+    asyncio_mode = "strict"
+    asyncio_default_fixture_loop_scope = "function"
